@@ -11,6 +11,8 @@ from app.core.identity import IdentityContext
 
 
 class AuditEntry(BaseModel):
+    """Normalized audit record for one invocation attempt."""
+
     model_config = ConfigDict(extra="forbid")
 
     timestamp: datetime
@@ -23,6 +25,8 @@ class AuditEntry(BaseModel):
 
 
 class AuditLogger:
+    """In-memory audit sink for MVP and tests."""
+
     def __init__(self) -> None:
         self._entries: list[AuditEntry] = []
 
@@ -34,6 +38,8 @@ class AuditLogger:
         decision: Literal["allow", "deny"],
         latency_ms: float,
     ) -> None:
+        """Append one audit entry."""
+
         serialized = json.dumps(args, sort_keys=True, ensure_ascii=True, default=str)
         args_hash = hashlib.sha256(serialized.encode("utf-8")).hexdigest()
 
@@ -50,4 +56,6 @@ class AuditLogger:
         )
 
     async def list(self) -> list[AuditEntry]:
+        """Return a snapshot of all audit entries."""
+
         return list(self._entries)

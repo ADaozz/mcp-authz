@@ -11,18 +11,20 @@ from app.registry.registry import CapabilityRegistry
 
 
 class CapabilityNotFoundError(Exception):
-    pass
+    """Raised when invocation references an unknown capability id."""
 
 
 class AuthorizationError(Exception):
-    pass
+    """Raised when policy evaluation denies invocation."""
 
 
 class InvocationExecutionError(Exception):
-    pass
+    """Raised when adapter execution fails."""
 
 
 class InvocationGateway:
+    """Single enforcement point for all tool invocations."""
+
     def __init__(
         self,
         registry: CapabilityRegistry,
@@ -38,6 +40,8 @@ class InvocationGateway:
         self._audit_logger = audit_logger
 
     async def invoke(self, request: InvocationRequest) -> dict:
+        """Execute one invocation request through policy and adapter layers."""
+
         start = perf_counter()
 
         try:

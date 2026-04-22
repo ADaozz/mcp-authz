@@ -8,7 +8,7 @@ from app.policy.models import PolicyDecision
 
 
 class PolicyEngine:
-    """MVP policy engine: role allow-list with parameter-level self-scope checks."""
+    """Policy evaluator with RBAC and self-scope parameter controls."""
 
     def __init__(self, role_capabilities: dict[str, set[str]]) -> None:
         self._role_capabilities = role_capabilities
@@ -19,6 +19,8 @@ class PolicyEngine:
         capability: Capability,
         arguments: dict,
     ) -> PolicyDecision:
+        """Evaluate whether an invocation is allowed and optionally rewrite arguments."""
+
         allowed = set()
         for role in identity.roles:
             allowed.update(self._role_capabilities.get(role, set()))
@@ -32,7 +34,7 @@ class PolicyEngine:
         if "admin" in identity.roles:
             return PolicyDecision(allowed=True)
 
-        guarded_keys = ("customer_id", "resource_id", "subject")
+        guarded_keys = ("customer_id", "resource_id", "subject", "user_id")
         for key in guarded_keys:
             value = arguments.get(key)
             if value is not None and str(value) != identity.subject:
@@ -46,6 +48,8 @@ class PolicyEngine:
             rewritten_args["customer_id"] = identity.subject
         if capability.resource_scope == "subject" and "subject" not in rewritten_args:
             rewritten_args["subject"] = identity.subject
+        if capability.resource_scope == "user" and "user_id" not in rewritten_args:
+            rewritten_args["user_id"] = identity.subject
 
         if rewritten_args != arguments:
             return PolicyDecision(allowed=True, rewritten_args=rewritten_args)

@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
+from app.adapters.base import BaseAdapter
 from app.adapters.local import LocalAdapter
-from app.adapters.mcp import MCPAdapter
 from app.core.capability import Capability
 from app.core.identity import IdentityContext
 from app.core.invocation import InvocationRequest
@@ -14,11 +14,22 @@ from app.policy.engine import PolicyEngine
 from app.registry.registry import CapabilityRegistry
 
 
+class StaticMCPAdapter(BaseAdapter):
+    async def invoke(self, capability: Capability, args: dict) -> dict:
+        return {
+            "status": "ok",
+            "source": "mcp",
+            "capability_id": capability.id,
+            "arguments": args,
+            "token": "mcp-secret",
+        }
+
+
 @pytest.fixture
 async def gateway() -> InvocationGateway:
     registry = CapabilityRegistry()
     local_adapter = LocalAdapter()
-    mcp_adapter = MCPAdapter()
+    mcp_adapter = StaticMCPAdapter()
     policy_engine = PolicyEngine(
         role_capabilities={
             "admin": {"*"},
@@ -146,3 +157,4 @@ async def test_local_and_mcp_have_consistent_contract(gateway: InvocationGateway
 
     assert local_result["status"] == "ok"
     assert mcp_result["status"] == "ok"
+    assert mcp_result["token"] == "***REDACTED***"

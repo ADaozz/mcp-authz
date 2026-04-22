@@ -6,6 +6,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class Capability(BaseModel):
+    """Unified capability descriptor for any executable tool source."""
+
     model_config = ConfigDict(extra="forbid")
 
     id: str
@@ -14,7 +16,7 @@ class Capability(BaseModel):
 
     input_schema: dict
 
-    executor_type: Literal["local", "mcp", "http"]
+    executor_type: Literal["local", "local_langchain", "mcp", "http"]
 
     resource_scope: str | None = None
     risk_level: Literal["low", "medium", "high"]

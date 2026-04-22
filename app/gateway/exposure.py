@@ -5,6 +5,8 @@ from app.core.identity import IdentityContext
 
 
 class ToolExposureFilter:
+    """Filter visible capabilities by caller roles."""
+
     def __init__(self, role_capabilities: dict[str, set[str]]) -> None:
         self._role_capabilities = role_capabilities
 
@@ -13,6 +15,8 @@ class ToolExposureFilter:
         identity: IdentityContext,
         capabilities: list[Capability],
     ) -> list[Capability]:
+        """Return capabilities that should be exposed to the identity."""
+
         allowed = set()
         for role in identity.roles:
             allowed.update(self._role_capabilities.get(role, set()))

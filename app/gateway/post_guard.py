@@ -7,8 +7,18 @@ from app.core.identity import IdentityContext
 
 
 class PostInvokeGuard:
+    """Apply result-level guardrails such as sensitive-field redaction."""
+
     def __init__(self) -> None:
-        self._sensitive_keys = {"token", "secret", "password", "api_key"}
+        self._sensitive_keys = {
+            "token",
+            "secret",
+            "password",
+            "api_key",
+            "salary",
+            "ssn_masked",
+            "email",
+        }
 
     async def process(
         self,
@@ -16,6 +26,11 @@ class PostInvokeGuard:
         capability: Capability,
         identity: IdentityContext,
     ) -> dict:
+        """Return post-processed result payload.
+
+        Admin role bypasses redaction for operational visibility.
+        """
+
         _ = capability
         if "admin" in identity.roles:
             return result
